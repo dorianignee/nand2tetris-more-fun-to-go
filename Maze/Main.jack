@@ -1,0 +1,14 @@
+class Main {
+  function void main() {
+    var Random rnd;
+    var Maze maze;
+
+    do Maze.init();
+    let maze = Maze.new();
+    let rnd = Random.welcomeScreen("Dorian's fabulous maze generator");
+
+    do maze.drawMaze(rnd);
+
+    return;
+  }
+}

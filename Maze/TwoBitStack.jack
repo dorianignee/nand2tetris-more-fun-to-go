@@ -1,0 +1,57 @@
+class TwoBitStack {
+  field Array data;
+  field int wordIndex, bitIndex, currentWord;
+
+  constructor TwoBitStack new(int size) {
+    if (size & 3 = 0) {
+      let data = Array.new(size / 8);
+    } else {
+      let data = Array.new((size / 8) + 1);
+    }
+    return this;
+  }
+
+  method void push(int bits) {
+    if ((bits < 0) | (bits > 3)) {
+      do Sys.error(21);
+    }
+
+    if (bitIndex < 8) {
+      let currentWord = Logic.shiftLeft(Logic.shiftLeft(currentWord)) + bits;
+      let bitIndex = bitIndex + 1;
+    } else {
+      let data[wordIndex] = currentWord;
+      let wordIndex = wordIndex + 1;
+      let currentWord = bits;
+      let bitIndex = 1;
+    }
+    return;
+  }
+
+  method int pop() {
+    var int result;
+    var boolean negative;
+    if (bitIndex > 0) {
+      let result = currentWord & 3;
+      let bitIndex = bitIndex - 1;
+
+      let currentWord = Logic.shiftRight(Logic.shiftRight(currentWord));
+    } else {
+      let wordIndex = wordIndex - 1;
+      let bitIndex = 8;
+      let currentWord = data[wordIndex];
+      let result = pop();
+    }
+    return result;
+  }
+
+  method boolean hasData() {
+    return (wordIndex > 0) | (bitIndex > 0);
+  }
+
+  method void dispose() {
+    do data.dispose();
+    do Memory.deAlloc(this);
+    return;
+  }
+}  

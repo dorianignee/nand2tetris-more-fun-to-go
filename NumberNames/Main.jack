@@ -1,0 +1,24 @@
+class Main {
+    function void main() {
+        var int row, value;
+        let value = Keyboard.readInt("At which number do you want to start? ");
+
+        do NumberNames.init();
+        
+        while (true) {
+            let row = 0;
+            do Screen.clearScreen();
+            do Output.moveCursor(0,0);
+            while (row < 23) {
+                do NumberNames.namify(value);
+                do NumberNames.print();
+                do Output.println();
+
+                let value = value + 1;
+                let row = row + 1;
+            }
+        }
+
+        return;
+    }
+}

@@ -1,0 +1,112 @@
+class Random {
+  field int curHi, curLo;
+  field boolean testMode;
+
+  // 31 bit Linear-Feedback Shift Register with taps at 28 and 31
+  // this shifts to left because of faster execution
+
+  // We use a 31-bit instead of 32-bit register, because there is a known 
+  // maximum-cycle configuration with only two "taps"
+
+  constructor Random new(int seedHi, int seedLo) {
+    do setSeed(seedHi, seedLo);
+    return this;
+  }
+
+  // this is basically a timer to initialize the random number genarator
+  // it counts the ticks until a button is pressed
+  function Random welcomeScreen(String title) {
+    var String message;
+    var int seedHi, seedLo, cursorX;
+    let message = "Press any key to begin...";
+
+    let cursorX = 31-(title.length()/2);
+
+    do Output.moveCursor(10, cursorX);
+    do Output.printString(title);
+
+    do Output.moveCursor(12, 19);
+    do Output.printString(message);
+    do message.dispose();
+
+    while (Keyboard.keyPressed() = 0) {
+      let seedLo = seedLo + 1;
+      if (seedLo = 0) {
+        let seedHi = seedHi + 1;
+      }
+    }
+
+    // seedHi often has a lot of leading zeroes with this technique, so scramble it together with seedLo
+    let seedHi = ~(seedHi + seedLo);
+
+    // Zero seed is not allowed. So in case of the 1 in 4.3 billions chance that this happens,
+    // set it 1
+    if ((seedLo = 0) & (seedHi = 0)) {let seedLo = 1;}
+
+    return Random.new(seedHi, seedLo);
+  }
+
+  method int getInt() {
+    if (~testMode) {
+      do shuffle(16);
+    }
+    
+    return curLo;
+  }
+
+  method void advance() {
+    var boolean bit;
+    
+    let curHi = curHi + curHi;              // shift high word
+    if (curLo < 0) {let curHi = curHi + 1;} // if leftmost bit of curLo is set, we need to add it to curHi
+    let curLo = curLo + curLo;              // shift low word
+
+    // Check bit 31 of the (already shifted) current number
+    // Because we are shifting left, bit 31 is the negative flag of curHi
+    let bit = (curHi < 0);
+
+    // Check bit 28 of the (already shifted) current number. 0b0001 0000 0000 0000 = 0x1000 = 4096
+    if ((curHi & 4096) > 0) {let bit = ~bit;}
+
+    // add the bit to the end of the chain
+    let curLo = curLo | (bit & 1);
+
+    return;
+  }
+
+  method int getSeedHi() {
+    return curHi;
+  }
+
+  method int getSeedLo() {
+    return curLo;
+  }
+
+  method void setSeed(int seedHi, int seedLo) {
+    // Don't allow zero seed, because it stays zero
+    if (~testMode & (seedHi = 0) & (seedLo = 0)) {do Sys.error(21);}
+    
+    let curHi = seedHi;
+    let curLo = seedLo;
+    return;
+  }
+
+  method void shuffle(int rounds) {
+    var int i;
+    while (i < rounds) {
+      do advance();
+      let i = i + 1;
+    }
+    return;
+  }
+
+  method void dispose() {
+    do Memory.deAlloc(this);
+    return;
+  }
+
+  method void setTestMode(boolean mode) {
+    let testMode = mode;
+    return;
+  }
+}

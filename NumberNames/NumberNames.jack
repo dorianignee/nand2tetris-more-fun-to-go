@@ -1,0 +1,157 @@
+class NumberNames {
+    // re-use every variable, because otherwise the heap overflows very easily
+    static NumberNames nn;
+    field Array words, strings;
+    field int wordCount;
+    field String result, num;
+
+    function void init() {
+        let nn = NumberNames.privateNew();
+        return;
+    }
+
+    function void namify(int number) {
+        do nn.reset();
+
+        if (number = 0) {
+            return nn.appendString(0);
+        }
+
+        if (number = ~32767) { // special case that can't be represented by switching the sign
+            do nn.appendString(29); // "negative"
+            do nn.namifyPart(32760);
+            do nn.appendString(28); // " "
+            return nn.appendString(8);
+        }
+        
+        if (number < 0) {
+            do nn.appendString(29); // "negative "
+            let number = -number;
+        }
+        
+        do nn.namifyPart(number);
+        return;
+    }
+
+    function void print() {
+        return nn.privatePrint();
+    }
+
+    method void privatePrint() {
+        var int i;
+        let i = 0;
+        while (i < wordCount) {
+            do Output.printString(strings[i]);
+            let i = i+1;
+        }
+        return;
+    }
+
+    constructor NumberNames privateNew() {
+        let words = Array.new(30);
+
+        let words[0] = "zero";
+        let words[1] = "one";
+        let words[2] = "two";
+        let words[3] = "three";
+        let words[4] = "four";
+        let words[5] = "five";
+        let words[6] = "six";
+        let words[7] = "seven";
+        let words[8] = "eight";
+        let words[9] = "nine";
+        let words[10] = "ten";
+        let words[11] = "eleven";
+        let words[12] = "twelve";
+        let words[13] = "thirteen";
+        let words[14] = "fifteen";
+        let words[15] = "eighteen";
+        let words[16] = "teen";
+        let words[17] = "twenty";
+        let words[18] = "thirty";
+        let words[19] = "forty";
+        let words[20] = "fifty";
+        let words[21] = "sixty";
+        let words[22] = "seventy";
+        let words[23] = "eighty";
+        let words[24] = "ninety";
+        let words[25] = " hundred ";
+        let words[26] = " thousand ";
+        let words[27] = "and ";
+        let words[28] = " ";
+        let words[29] = "negative ";
+
+        let strings = Array.new(20);
+        let wordCount = 0;
+        let result = String.new(70);
+        let num = String.new(5);
+        return this;
+    }
+
+    method void reset() {
+        var Array resArray;
+        var int i, max;
+
+        let wordCount = 0;
+        let resArray = result;
+        
+        let resArray[1] = 0; // Set result length = 0
+        return;
+    }
+
+    method void appendString(int id) {
+        let strings[wordCount] = words[id];
+        let wordCount = wordCount + 1;
+        return;
+    }
+
+    method int digitAt(int number, int pos) {
+        var char c;
+        do num.setInt(number);
+        let c = num.charAt(pos);
+        return c-48;
+    }
+
+    method int mod(int number, int modulo) {
+        return number-(number/modulo*modulo);
+    }
+
+    method void namifyPart(int number) {
+        var int digitValue;
+
+        if (number = 0) {return;}
+        if (number < 14) {return appendString(number);}
+        if (number = 15) {return appendString(14);}
+        if (number = 18) {return appendString(15);}
+        if (number < 20) {
+            do appendString(mod(number,10));
+            return appendString(16); // "teen"
+        }
+
+        if (number < 100) {
+            do appendString(number/10 + 15); // "twenty" - "ninety"
+            let digitValue = digitAt(number,1);
+            if (digitValue > 0) {
+                do appendString(28); // " "
+                do appendString(digitValue);
+            }
+            return;
+        }
+
+        if (number < 1000) {
+            do appendString(digitAt(number,0));
+            do appendString(25); // " hundred "
+            let digitValue = mod(number,100);
+            if (digitValue > 0) {
+                do appendString(27); // "and "
+                return namifyPart(digitValue);
+            }
+            return;
+        }
+
+        // numbers 1000 and up
+        do namifyPart(number/1000);
+        do appendString(26); // " thousand "
+        return namifyPart(mod(number,1000));
+    }
+}

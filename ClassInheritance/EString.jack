@@ -1,0 +1,89 @@
+class EString { // extends String
+    field int maxLength, length;
+
+    function String fromChar(char c) {
+        var String str;
+        let str = String.new(1);
+        do str.appendChar(c);
+        return str;
+    }
+
+    method String appendString(String postfix) {
+        return EString.combineStrings(this, postfix);
+    }
+
+    method String prependString(String prefix) {
+        return EString.combineStrings(prefix, this);
+    }
+
+    function String combineStrings(String prefix, String postfix) {
+        var String result;
+        var int i;
+        let result = String.new(prefix.length() + postfix.length());
+
+        let i = 0;
+        while (i < prefix.length()) {
+            do result.appendChar(prefix.charAt(i));
+            let i = i+1;
+        }
+
+        let i = 0;
+        while (i < postfix.length()) {
+            do result.appendChar(postfix.charAt(i));
+            let i = i+1;
+        }
+
+        return result;
+    }
+
+    method String substring(int start, int length) {
+        var String result, str;
+        var int resultLength, charId, lettersCopied;
+
+        let str = this;
+
+        if (start > (str.length()-1)) {
+            return "";
+        }
+
+        let resultLength = length;
+        if ((start+length) > (str.length()-1)) {
+            let resultLength = str.length() - start;
+        }
+
+        let result = String.new(resultLength);
+        let charId = start;
+        let lettersCopied = 0;
+
+        while (lettersCopied < resultLength) {
+            do result.appendChar(str.charAt(charId));
+            let charId = charId+1;
+            let lettersCopied = lettersCopied+1;
+        }
+
+        return result;
+    }
+
+    method String left(int length) {
+        var String str;
+        let str = this;
+
+        if (length > (str.length()-1)) {
+            return this;
+        }
+
+        return substring(0, length);
+    }
+
+    method String right(int length) {
+        var String str;
+        let str = this;
+        
+
+        if (length > (str.length()-1)) {
+            return this;
+        }
+
+        return substring(str.length() - length, length);
+    }
+}

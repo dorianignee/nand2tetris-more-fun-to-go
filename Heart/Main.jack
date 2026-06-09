@@ -1,0 +1,29 @@
+class Main {
+    function void main() {
+        var int xLeft, xRight, y, offset;
+
+        // draw circles for upper half of heart
+        let y = 64;
+        let xLeft = 256-y;
+        let xRight = 255+y;
+        do Screen.drawCircle(xLeft, y, y);
+        do Screen.drawCircle(xRight, y, y);
+
+        // draw rectangle to fill the gap between circles
+        let offset = Math.sqrt(y*y/2);
+        let xLeft = xLeft-offset;
+        let xRight = xRight+offset;
+        do Screen.drawRectangle(xLeft, y, xRight, y+offset);
+
+        // draw triangle for lower half of heart
+        let y = y+offset;
+        while (xLeft < xRight) {
+            do Screen.drawLine(xLeft, y, xRight, y);
+            let xLeft = xLeft + 1;
+            let xRight = xRight - 1;
+            let y = y+1;
+        }
+
+        return;
+    }
+}

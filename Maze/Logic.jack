@@ -1,0 +1,22 @@
+class Logic {
+  function int xor(int a, int b) {
+    return (a & ~b) | (~a & b);
+  }
+
+  function int shiftLeft(int n) {
+    return n+n;
+  }
+
+  function int shiftRight(int n) {
+    // unsigned division by two
+    // the original division keeps the sign, so we need to remove that
+    var boolean neg;
+    if (n < 0) {let neg = true;}
+
+    let n = (n & 32767); // remove sign bit
+    let n = n / 2; // shift all bits one place right
+    if (neg) {let n = n | 16384;} // restore sign bit >> 1
+
+    return n;
+  }
+}

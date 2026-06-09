@@ -1,0 +1,81 @@
+class Main {
+    function void main() {
+        // round part and output-negation
+        do Screen.drawCircle(355, 127, 127);
+        do Screen.drawCircle(497, 127, 15);
+        do Screen.setColor(false);
+        do Screen.drawCircle(355, 127, 117);
+        do Screen.drawCircle(497, 127, 5);
+
+        // remove left half of circle
+        do Screen.drawRectangle(200, 0, 355, 255);
+
+        // box part
+        do Screen.setColor(true);
+        do Screen.drawRectangle(30, 1, 355, 10);
+        do Screen.drawRectangle(30, 244, 355, 253);
+        do Screen.drawRectangle(30, 1, 39, 253);
+
+        // connectors
+        do Screen.drawRectangle(0, 60, 30, 69);
+        do Screen.drawRectangle(0, 185, 30, 194);
+
+
+        // N
+        do Screen.drawRectangle(60, 60, 69, 194);
+        do Screen.drawRectangle(90, 60, 99, 194);
+        do Main.drawThickLine(60, 60, 90, 194, 10);
+
+        // A
+        do Main.drawThickLine(120, 194, 135, 60, 10);
+        do Main.drawThickLine(135, 60, 150, 194, 10);
+        do Screen.drawRectangle(130, 154, 150, 163);
+
+        // N
+        do Screen.drawRectangle(180, 60, 189, 194);
+        do Screen.drawRectangle(210, 60, 219, 194);
+        do Main.drawThickLine(180, 60, 210, 194, 10);
+
+        // D
+        do Screen.drawCircle(260, 80, 20);
+        do Screen.drawCircle(260, 174, 20);
+        do Screen.setColor(0);
+        do Screen.drawCircle(260, 80, 10);
+        do Screen.drawCircle(260, 174, 10);
+        do Screen.drawRectangle(240, 60, 259, 194);
+        do Screen.drawRectangle(260, 81, 280, 173);
+        do Screen.setColor(1);
+        do Screen.drawRectangle(240, 60, 249, 194);
+        do Screen.drawRectangle(240, 60, 260, 69);
+        do Screen.drawRectangle(240, 185, 260, 194);
+        do Screen.drawRectangle(270, 80, 279, 174);
+        
+        return;
+    }
+
+    // ATTENTION: only draw line from left to right
+    function void drawThickLine(int x1, int y1, int x2, int y2, int width) {
+        var int dx, dy, incY, x, y, sy, diff;
+
+        let x = x1;
+        let y = y1;
+        
+        let dx = x2-x1;
+        let dy = Math.abs(y2-y1);
+        let incY = 1;
+        if (y2 < y1) {let incY = -1;}
+
+        while (~(x > x2) & ~(sy > dy)) {
+            do Screen.drawLine(x, y, x+width, y);
+            if (diff < 0) {
+                let x = x + 1;
+                let diff = diff + dy;
+            } else {
+                let sy = sy + 1;
+                let y = y + incY;
+                let diff = diff - dx;
+            }
+        }
+        return;
+    }
+}

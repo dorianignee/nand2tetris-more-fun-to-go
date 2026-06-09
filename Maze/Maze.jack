@@ -1,0 +1,236 @@
+class Maze {
+  static Array bit; // bit mask to check if a certain pixel is set
+  static String strStart, strExit;
+
+  field Array directions;
+  field int directionCount, x, y;
+  field TwoBitStack path;
+  field Random rnd;
+
+  function void init() {
+    var int initBit, i;
+
+    let strStart = "Start ";
+    let strExit = " Exit";
+
+    // populate bit array
+    let bit = Array.new(16);
+    
+    let initBit = 1;
+    while (i < 16) {
+        let bit[i] = initBit;
+        let initBit = initBit + initBit;
+        let i = i + 1;
+    }
+    return;
+  }
+
+  constructor Maze new() {
+    let path = TwoBitStack.new(32767);
+    let directions = Array.new(3);
+    return this;
+  }
+
+  method void drawMaze(Random random) {
+    var int chosenDirection, i, addr, mask;
+    var boolean start;
+
+    let x = 0;
+    let y = 0;
+    let rnd = random;
+
+    // We need at max two bits at a time, 
+    // so no need to let the random number generator shuffle all 16 bits
+    do rnd.setTestMode(true); 
+
+    // Screen.clearScreen() only makes the screen white, but we need it black
+    // Screen.drawRectangle is quite slow for the whole screen
+    let i = 16384;
+    while (i < 24576) {
+      do Memory.poke(i, -1);
+      let i = i + 1;
+    }
+
+    // Draw start and exit text
+    do Screen.setColor(false);
+    do Screen.drawRectangle(0, 120, 48, 132);
+    do Screen.drawRectangle(464, 120, 511, 132);
+    do Output.moveCursor(11, 58);
+    do Output.printString(strExit);
+    do Output.moveCursor(11, 0);
+    do Output.printString(strStart);
+
+    let start = true;
+    do Screen.drawPixel(0, 0); // draw the first pixel, so the generator doesn't draw any loops
+
+    while (path.hasData() | start) {
+      let start = false;
+      do mainLoop();
+    }
+
+    // Draw start and exit
+    do Screen.setColor(true);
+    let i = 0;
+    while (i < 14) {
+      do Screen.drawLine(49 - Math.abs(i-6), 120+i, 49, 120+i);
+      do Screen.drawLine(463, 120+i, 463+Math.abs(i-6), 120+i);
+      let i = i+1;
+    }
+
+    // Draw the actual exits
+    do Screen.setColor(false);
+    do Screen.drawLine(48, 126, 50, 126);
+    do Screen.drawLine(463, 126, 465, 126);
+
+    return;
+  }
+
+  method void mainLoop() {
+    var int chosenDirection;
+
+    do checkDirections();
+    if (directionCount = 0) {
+      do backTrack();
+      return;
+    }
+    if (directionCount = 1) {
+      do drawDirection(directions[0]);
+      return;
+    }
+    if (directionCount = 2) {
+      do drawDirection(directions[rnd.getInt() & 1]);
+      do rnd.shuffle(1);
+      return;
+    }
+    if (directionCount = 3) {
+      let chosenDirection = 3;
+      while (chosenDirection = 3) {
+        let chosenDirection = rnd.getInt() & 3;
+        do rnd.shuffle(2);
+      }
+      do drawDirection(directions[chosenDirection]);
+    }
+    return;
+  }
+
+  method void drawDirection(int direction) {
+    // 0 = up, 1 = down, 2 = left, 3 = right
+    // up
+    if (direction = 0) {
+      let y = y-2;
+      do Screen.drawPixel(x, y+1);
+    }
+    // down
+    if (direction = 1) {
+      let y = y+2;
+      do Screen.drawPixel(x, y-1);
+    }
+    // left
+    if (direction = 2) {
+      let x = x-2;
+      do Screen.drawPixel(x+1, y);
+    }
+    // right
+    if (direction = 3) {
+      let x = x+2;
+      do Screen.drawPixel(x-1, y);
+    }
+
+    do Screen.drawPixel(x, y);
+    do path.push(direction);
+    return;
+  }
+
+  method void backTrack() {
+    // 0 = down, 1 = up, 2 = right, 3 = left
+    var int direction;
+    let direction = path.pop();
+
+    // down
+    if (direction = 0) {
+      let y = y + 2;
+      return;
+    }
+
+    // up
+    if (direction = 1) {
+      let y = y - 2;
+      return;
+    }
+
+    // right
+    if (direction = 2) {
+      let x = x + 2;
+      return;
+    }
+
+    // left
+    if (direction = 3) {
+      let x = x - 2;
+    }
+    return;
+  }
+
+  method void checkDirections() {
+    // 0 = up, 1 = down, 2 = left, 3 = right
+    let directionCount = 0;
+
+    // check up
+    if (y > 1) {
+      if (Maze.getPixelColor(x, y - 2)) {
+        let directions[directionCount] = 0;
+        let directionCount = directionCount + 1;
+      }
+    }
+
+    // check down
+    if (y < 254) {
+      if (Maze.getPixelColor(x, y + 2)) {
+        let directions[directionCount] = 1;
+        let directionCount = directionCount + 1;
+      }
+    }
+
+    // check left
+    if (x > 1) {
+      if (Maze.getPixelColor(x - 2, y)) {
+        let directions[directionCount] = 2;
+        let directionCount = directionCount + 1;
+      }
+    }
+
+    // check right
+    if (x < 510) {
+      if (Maze.getPixelColor(x + 2, y)) {
+        let directions[directionCount] = 3;
+        let directionCount = directionCount + 1;
+      }
+    }
+    return;
+  }
+
+  // false = white, true = black
+  function boolean getPixelColor(int x, int y) {
+    var int address, pixel, content;
+
+        if ((x < 0) | (x > 511) | (y < 0) | (y > 255)) {do Sys.error(7);}
+
+        let address = 16384 + (32 * y) + (x / 16);
+        let pixel = bit[x & 15];
+        let content = Memory.peek(address);
+
+        if (content & pixel = 0) {
+          return false;
+        }
+
+        return true;
+  }
+
+  method void dispose() {
+    do directions.dispose();
+    do path.dispose();
+    do rnd.dispose();
+    do Memory.deAlloc(this);
+    return;
+  }
+} 

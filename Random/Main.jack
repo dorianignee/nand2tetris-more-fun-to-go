@@ -1,0 +1,214 @@
+class Main {
+  static Random rnd;
+  static boolean testMode;
+
+  function void main() {
+    var String str;
+    var int key, seedHi, seedLo;
+
+    let str = "Pseudo Random Number Generator tests";
+    let rnd = Random.welcomeScreen(str);
+    do str.dispose();
+
+    do Screen.clearScreen();
+    do Output.moveCursor(0, 0);
+
+    do Main.printDispose("Current PRND seed: ");
+    do Output.printInt(rnd.getSeedHi());
+    do Output.printChar(32);
+    do Output.printInt(rnd.getSeedLo());
+    do Output.println();
+    do Main.printDispose("Do you like to set a custom seed? (y/n): ");
+
+    while (~((key = 121) | (key = 110))) {
+      let key = Keyboard.readChar();
+    }
+    do Output.println();
+
+    if (key = 121) {
+      do rnd.setTestMode(true); // Allow zero seed
+      let seedHi = Main.readIntDispose("Enter high word of seed: ");
+      let seedLo = Main.readIntDispose("Enter low word of seed: ");
+      do rnd.setSeed(seedHi, seedLo);
+    }
+    do Output.println();
+
+    do Main.printDispose("Use test mode of PRNG (lets you set custom shuffles)? (y/n): ");
+
+    let key = 0;
+    while (~((key = 121) | (key = 110))) {
+      let key = Keyboard.readChar();
+    }
+    do Output.println();
+    do Output.println();
+
+    if (key = 121) {
+      let testMode = true;
+    }
+    do rnd.setTestMode(testMode);
+
+    do Main.printlnDispose("Which test would you like to run?");
+    do Output.println();
+    do Main.printlnDispose("1. Plot random x and y positions");
+    do Main.printlnDispose("2. Plot random screen memory word and random bit");
+    do Main.printlnDispose("3. Plot absolute bit addresses");
+    do Main.printlnDispose("4. Print Random numbers");
+
+    do Main.printDispose("Your Choice: ");
+    while ((key < 49) | (key > 52)) {
+      let key = Keyboard.readChar();
+    }
+
+    do Output.println();
+    do Output.println();
+
+    if (key = 49) {do Main.coordinateTest();}
+    if (key = 50) {do Main.memoryAddressTest();}
+    if (key = 51) {do Main.absoluteBitTest();}
+    if (key = 52) {do Main.numberTest();}
+
+    return;
+  }
+
+  // prints the string, newLine and disposes the string
+  function void printlnDispose(String str) {
+    do Main.printDispose(str);
+    do Output.println();
+    return;
+  }
+
+  // prints and disposes the string
+  function void printDispose(String str) {
+    do Output.printString(str);
+    do str.dispose();
+    return;
+  }
+
+  // disposes the question after getting the int
+  function int readIntDispose(String str) {
+    var int n;
+    let n = Keyboard.readInt(str);
+    do str.dispose();
+    return n;
+  }
+
+  function void coordinateTest() {
+    var int shufX, shufY, x, y;
+
+    if (testMode) {
+      let shufX = Main.readIntDispose("How many shuffle rounds after X? ");
+      let shufY = Main.readIntDispose("How many shuffle rounds after Y? ");
+    }
+
+    do Screen.clearScreen();
+
+    while (true) {
+      let x = rnd.getInt() & 511;
+      do rnd.shuffle(shufX);
+      let y = rnd.getInt() & 255;
+      do rnd.shuffle(shufY);
+
+      do Screen.drawPixel(x, y);
+    }
+    return;
+  }
+
+  function void memoryAddressTest() {
+    var int shufAddr, shufBit, addr, bit, mask;
+    var Array bits;
+
+    let mask = 1;
+    let bits = Array.new(16);
+
+    while (bit < 16) {
+      let bits[bit] = mask;
+      let mask = mask + mask;
+      let bit = bit + 1;
+    }
+
+    if (testMode) {
+      let shufAddr = Main.readIntDispose("How many shuffle rounds after address? ");
+      let shufBit = Main.readIntDispose("How many shuffle rounds after bit? ");
+    }
+
+    do Screen.clearScreen();
+
+    while (true) {
+      let addr = 16384 + (rnd.getInt() & 8191);
+      do rnd.shuffle(shufAddr);
+      let bit = rnd.getInt() & 15;
+      do rnd.shuffle(shufBit);
+
+      let mask = Memory.peek(addr) | bits[bit];
+      do Memory.poke(addr, mask);
+    }
+    return;
+  }
+
+  function void absoluteBitTest() {
+    var Array bits;
+    var int i, mask, addr, bit, shuf;
+    var boolean neg;
+
+    // fill the bits table
+    let bits = Array.new(16);
+    let mask = 1;
+    while (i<16) {
+      let bits[i] = mask;
+      let mask = mask + mask;
+      let i = i + 1;
+    }
+
+    if (testMode) {
+      let shuf = Main.readIntDispose("How many shuffle rounds after address? ");
+    }
+
+    do Screen.clearScreen();
+    do Output.moveCursor(4,0);
+    do Main.printlnDispose("There are 65536 possible values, from the random number generator,");
+    do Main.printlnDispose("but the Hack Computer Screen has 512x256 = 131072 pixels.");
+    do Main.printlnDispose("So only half of the screen should become black in this test.");
+
+    // plot the bits
+    while (true) {
+      // calculate address and bit. We need to do an unsigned division
+      // So, clear the sign and set the bit again, later
+      let addr = rnd.getInt();
+      let bit = addr & 15;
+      let neg = (addr < 0);
+      let addr = addr & 32767; // clear the negative flag
+      let addr = addr / 16;
+      let addr = addr | (neg & 2048); // restore the negative flag at new position
+
+      // add center of screen memory and draw pixel
+      let addr = addr + 20480;
+      let mask = Memory.peek(addr) | bits[bit];
+      do Memory.poke(addr, mask);
+
+      do rnd.shuffle(shuf);
+    }
+    return;
+  }
+
+  function void numberTest() {
+    var int shuf, line, col;
+
+    if (testMode) {
+      let shuf = Main.readIntDispose("How many shuffles after each number? ");
+    }
+
+    do Screen.clearScreen();
+
+    while (line < 23) {
+      while (col < 9) {
+        do Output.moveCursor(line, col*7);
+        do Output.printInt(rnd.getInt());
+        do rnd.shuffle(shuf);
+        let col = col + 1;
+      }
+      let col = 0;
+      let line = line + 1;
+    }
+    return;
+  }
+}

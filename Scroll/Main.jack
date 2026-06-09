@@ -1,0 +1,30 @@
+class Main {
+    function void main() {
+        var String a, b, c, d, e;
+        var int i;
+
+        let a = "This is the first line";
+        let b = "And another line";
+        let c = "Now it's already three lines";
+        let d = "Well, this is the second to last line";
+        let e = "And now we're done";
+        
+        // print stuff until the screen is full and scrolls
+        let i = 0;
+        while (i < 10) {
+            do Output.printString(a);
+            do Output.println();
+            do Output.printString(b);
+            do Output.println();
+            do Output.printString(c);
+            do Output.println();
+            do Output.printString(d);
+            do Output.println();
+            do Output.printString(e);
+            do Output.println();
+            do Output.println();
+            let i = i + 1;
+        }
+        return;
+    }
+}

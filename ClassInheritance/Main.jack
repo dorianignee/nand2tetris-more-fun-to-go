@@ -1,0 +1,31 @@
+class Main {
+    function void main() {
+        var EString hello;
+        let hello = "Hello, World!";
+
+        // Hello, World!
+        do Output.printString(hello);
+        do Output.println();
+
+        // Hello, World! postfix
+        do Output.printString(hello.appendString(" postfix"));
+        do Output.println();
+
+        // prefix Hello, World!
+        do Output.printString(hello.prependString("prefix "));
+        do Output.println();
+
+        // o, Wor
+        do Output.printString(hello.substring(4, 6));
+        do Output.println();
+
+        // Hello
+        do Output.printString(hello.left(5));
+        do Output.println();
+
+        // World!
+        do Output.printString(hello.right(6));
+        do Output.println();
+        return;
+    }
+}

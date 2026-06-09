@@ -1,0 +1,54 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/12/Output.jack
+
+/**
+ * A library of functions for writing text on the screen.
+ * The Hack physical screen consists of 512 rows of 256 pixels each.
+ * The library uses a fixed font, in which each character is displayed 
+ * within a frame which is 11 pixels high (including 1 pixel for inter-line 
+ * spacing) and 8 pixels wide (including 2 pixels for inter-character spacing).
+ * The resulting grid accommodates 23 rows (indexed 0..22, top to bottom)
+ * of 64 characters each (indexed 0..63, left to right). The top left 
+ * character position on the screen is indexed (0,0). A cursor, implemented
+ * as a small filled square, indicates where the next character will be displayed.
+ */
+
+ /*
+  * ###### ATTENTION: this class is part of the "Hack OS".          ######
+  * ###### Only the changes, that allow for the scrolling feature   ######
+  * ###### are included in this file. Copy them to your own         ######
+  * ###### Output.jack file, to run this project                    ######
+  */
+partial class Output {
+
+    /** Advances the cursor to the beginning of the next line. */
+    function void println() {
+        let col = 0;
+        let row = row + 1;
+        if (row > 22) {
+            let row = 22;
+            do Output.scroll();
+        }
+        return;
+    }
+
+    /** scrolls the entire screen one row up */
+    function void scroll() {
+        var int addr;
+        let addr = 16384;
+        // copy contents of first 22 rows one row up
+        while (addr < 24224) { // 0x6000-(11*32): End of screen RAM - (letterHeight*addressesPerLine)
+            do Memory.poke(addr, Memory.peek(addr+352));
+            let addr = addr+1;
+        }
+
+        // clear last line
+        while (addr < 24576) {
+            do Memory.poke(addr, 0);
+            let addr = addr+1;
+        }
+        return;
+    }
+} 
