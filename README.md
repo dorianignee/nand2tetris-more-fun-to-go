@@ -37,5 +37,5 @@ These are some projects, I made after completing the Nand2Tetris online course.
 * Random  
   A 31-bit pseudo-random-number-generator. Comes with a test suite, so the randomness can be tested.
 
-* Scroll
-  This scrolls the screen when the last line is reached. Could be later used for larger text-based projects.
+* Scroll  
+  This scrolls the screen when the last line is reached. Could be later used for larger text-based projects. Attention! This includes the Hack OS class "Output.jack". I intentionally deleted everything that you are supposed to build yourself. So you can just copy the two functions into your own code to test this. I included a compiled .hack file that you can run in the emulator.
